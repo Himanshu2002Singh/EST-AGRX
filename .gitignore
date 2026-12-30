@@ -1,0 +1,23 @@
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Logs & Large local recordings
+*.log
+*.m4a
+*.mp4
+
+# Backend artifacts
+backend/node_modules/
+backend/uploads/
+
+# Flutter artifacts
+app/build/
+app/.dart_tool/
