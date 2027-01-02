@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 import '../../core/data/countries.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/services/language_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../auth/category_onboarding_screens.dart';
 import '../ecosystem/lending_screen.dart';
 
-/// Farmer Profile tab in the unified Agri-Green theme.
-class ProfileScreen extends StatelessWidget {
+/// User Profile tab showing real signed-in account info, editable
+/// Farmer/Merchant categories (from the 30.12 meeting), language picker, and sign out.
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.onSignOut});
 
   final VoidCallback onSignOut;
 
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
   void _openLanguagePicker(BuildContext context) {
     final allLanguages = <String, LanguageOption>{
       'en': englishLanguage,
@@ -57,6 +65,7 @@ class ProfileScreen extends StatelessWidget {
                     onTap: () {
                       LanguageService.instance.setLanguage(lang.code);
                       Navigator.of(context).pop();
+                      setState(() {});
                     },
                   );
                 },
@@ -68,9 +77,72 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
+  String _farmerCategorySummary(AuthUser user) {
+    final parts = <String>[];
+    if (user.farmerScale != null) {
+      parts.add(
+        CategoryLabels.farmerScales[user.farmerScale!] ?? user.farmerScale!,
+      );
+    }
+    if (user.landOwnership != null) {
+      parts.add(
+        CategoryLabels.landOwnerships[user.landOwnership!] ??
+            user.landOwnership!,
+      );
+    }
+    for (final t in user.farmingTypes) {
+      if (t == 'other' && user.farmingTypeOther.isNotEmpty) {
+        parts.add(user.farmingTypeOther);
+      } else {
+        parts.add(CategoryLabels.farmingTypes[t] ?? t);
+      }
+    }
+    return parts.isEmpty ? 'Tap to set farm scale, land & farming type' : parts.join(' • ');
+  }
+
+  String _merchantCategorySummary(AuthUser user) {
+    if (user.merchantTypes.isEmpty) {
+      return 'Tap to select Buyer, Seller, Service or Tech Partner';
+    }
+    final labels = user.merchantTypes
+        .map((t) => CategoryLabels.merchantTypes[t] ?? t)
+        .toList();
+    if (user.businessName.isNotEmpty) {
+      labels.add(user.businessName);
+    }
+    return labels.join(' • ');
+  }
+
+  Future<void> _openCategoryEditor(AuthUser? user) async {
+    final role = user?.role ?? 'farmer';
+    final screen = role == 'merchant'
+        ? const MerchantCategoryScreen(isOnboarding: false)
+        : const FarmerCategoryFlowScreen(isOnboarding: false);
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = LanguageService.instance;
+    final user = AuthService.instance.currentUser;
+    final displayName = (user?.fullName.isNotEmpty ?? false)
+        ? user!.fullName
+        : 'Global ${user?.role == 'merchant' ? 'Merchant' : 'Farmer'} Account';
+    final roleLabel = switch (user?.role) {
+      'merchant' => 'Merchant',
+      'other' => 'Other Partner',
+      _ => 'Farmer',
+    };
+    final countryLabel = (user?.countryName.isNotEmpty ?? false)
+        ? user!.countryName
+        : 'Multi-Region';
+    final authLabel =
+        user?.authProvider == 'phone_otp' ? 'Phone OTP' : 'Google Sign-In';
+
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
@@ -87,35 +159,37 @@ class ProfileScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.divider),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   CircleAvatar(
                     radius: 30,
                     backgroundColor: AppColors.accentMint,
                     child: Icon(
-                      Icons.person_rounded,
-                      size: 34,
+                      user?.role == 'merchant'
+                          ? Icons.storefront_rounded
+                          : Icons.person_rounded,
+                      size: 32,
                       color: AppColors.primaryGreen,
                     ),
                   ),
-                  SizedBox(width: 14),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Global Farmer Account',
-                          style: TextStyle(
+                          displayName,
+                          style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'Signed in via Google • Multi-Region',
-                          style: TextStyle(
-                            fontSize: 13,
+                          '$roleLabel • $countryLabel • $authLabel',
+                          style: const TextStyle(
+                            fontSize: 12.5,
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -126,18 +200,31 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+
+            // Editable Farmer / Merchant Categories (30.12 meeting)
+            if (user?.role != 'other') ...[
+              _ProfileTile(
+                icon: user?.role == 'merchant'
+                    ? Icons.business_center_rounded
+                    : Icons.agriculture_rounded,
+                title: user?.role == 'merchant'
+                    ? 'Merchant Category & Business'
+                    : 'Farm Profile & Categories',
+                subtitle: user == null
+                    ? 'Set your farming categories'
+                    : (user.role == 'merchant'
+                        ? _merchantCategorySummary(user)
+                        : _farmerCategorySummary(user)),
+                onTap: () => _openCategoryEditor(user),
+              ),
+              const SizedBox(height: 10),
+            ],
+
             _ProfileTile(
               icon: Icons.public_rounded,
               title: lang.tr('country_language'),
               subtitle: 'Current: ${lang.languageCode.toUpperCase()}',
               onTap: () => _openLanguagePicker(context),
-            ),
-            const SizedBox(height: 10),
-            _ProfileTile(
-              icon: Icons.landscape_rounded,
-              title: 'My Mapped Fields',
-              subtitle: '1 Field (2.45 acres)',
-              onTap: () {},
             ),
             const SizedBox(height: 10),
             _ProfileTile(
@@ -154,7 +241,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             OutlinedButton.icon(
-              onPressed: onSignOut,
+              onPressed: widget.onSignOut,
               icon: const Icon(Icons.logout_rounded, color: AppColors.error),
               label: const Text(
                 'Sign Out',
@@ -224,6 +311,8 @@ class _ProfileTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 12.5,
                         color: AppColors.textSecondary,

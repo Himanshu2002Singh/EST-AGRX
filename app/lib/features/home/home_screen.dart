@@ -4,7 +4,8 @@ import '../ecosystem/lending_screen.dart';
 import '../ecosystem/supply_chain_screen.dart';
 import '../monitoring/input_utilisation_screen.dart';
 import '../monitoring/monitoring_detail_screens.dart'
-    hide InputUtilisationScreen;
+    hide InputUtilisationScreen, SmartIrrigationScreen;
+import '../monitoring/smart_irrigation_screen.dart';
 
 /// Home Screen combining the Farm & Crop Monitoring modules in the 2-column
 /// grid card layout with Page 10 style illustrated hero banner & circular icons.

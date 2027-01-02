@@ -88,6 +88,49 @@ const User = sequelize.define(
       defaultValue: false,
       field: 'is_onboarded',
     },
+    // Farmer sub-categories (30.12 meeting: optional at onboarding or editable later)
+    farmerScale: {
+      type: DataTypes.ENUM('small', 'big'),
+      allowNull: true,
+      field: 'farmer_scale',
+    },
+    landOwnership: {
+      type: DataTypes.ENUM('own', 'leased'),
+      allowNull: true,
+      field: 'land_ownership',
+    },
+    farmingTypes: {
+      type: DataTypes.JSON,
+      allowNull: true,
+      field: 'farming_types',
+    },
+    farmingTypeOther: {
+      type: DataTypes.STRING(160),
+      allowNull: true,
+      field: 'farming_type_other',
+    },
+    // Merchant sub-categories (30.12 meeting: 4 types + optional business address)
+    merchantTypes: {
+      type: DataTypes.JSON,
+      allowNull: true,
+      field: 'merchant_types',
+    },
+    businessName: {
+      type: DataTypes.STRING(160),
+      allowNull: true,
+      field: 'business_name',
+    },
+    businessAddress: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      field: 'business_address',
+    },
+    categoriesCompleted: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+      field: 'categories_completed',
+    },
     lastLoginAt: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -124,6 +167,14 @@ User.prototype.toSafeJSON = function toSafeJSON() {
     languageCode: this.languageCode,
     languageName: this.languageName,
     isOnboarded: this.isOnboarded,
+    farmerScale: this.farmerScale || null,
+    landOwnership: this.landOwnership || null,
+    farmingTypes: Array.isArray(this.farmingTypes) ? this.farmingTypes : [],
+    farmingTypeOther: this.farmingTypeOther || '',
+    merchantTypes: Array.isArray(this.merchantTypes) ? this.merchantTypes : [],
+    businessName: this.businessName || '',
+    businessAddress: this.businessAddress || '',
+    categoriesCompleted: Boolean(this.categoriesCompleted),
     lastLoginAt: this.lastLoginAt,
     createdAt: this.createdAt,
   };

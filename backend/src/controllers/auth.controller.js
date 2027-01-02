@@ -8,6 +8,33 @@ const { sendOTP, validatePhone } = require('../services/sms.service');
 
 const googleClient = new OAuth2Client();
 const ALLOWED_ROLES = new Set(['farmer', 'merchant', 'other']);
+const ALLOWED_FARMER_SCALES = new Set(['small', 'big']);
+const ALLOWED_LAND_OWNERSHIP = new Set(['own', 'leased']);
+const ALLOWED_FARMING_TYPES = new Set([
+  'poultry',
+  'horticulture',
+  'beekeeping',
+  'commodity',
+  'other',
+]);
+const ALLOWED_MERCHANT_TYPES = new Set([
+  'buyer',
+  'seller',
+  'service_provider',
+  'technology_partner',
+]);
+
+function normalizeStringArray(input, allowedSet) {
+  if (!Array.isArray(input)) return [];
+  const unique = new Set();
+  for (const item of input) {
+    const clean = String(item || '').trim().toLowerCase();
+    if (allowedSet.has(clean)) {
+      unique.add(clean);
+    }
+  }
+  return Array.from(unique);
+}
 
 function normalizeRole(role) {
   const value = String(role || 'farmer').trim().toLowerCase();
@@ -140,9 +167,12 @@ async function sendOtp(req, res, next) {
     const otpHash = await bcrypt.hash(otp, 8);
     const expiresMinutes = Number(process.env.OTP_EXPIRES_MINUTES) || 5;
     const expiresAt = new Date(Date.now() + expiresMinutes * 60 * 1000);
+    const smsEnabled = String(process.env.SEND_SMS_OTP || '').trim().toLowerCase() === 'true';
 
     if (isTestPhone) {
       console.log(`[TEST OTP] ${cleanDial} ${cleanPhone} => ${otp} (2Factor skipped)`);
+    } else if (!smsEnabled) {
+      console.log(`[DEV OTP - SMS OFF] ${cleanDial} ${cleanPhone} => ${otp} (2Factor skipped)`);
     } else {
       console.log(`[OTP] ${cleanDial} ${cleanPhone} => ${otp}`);
       await sendOTP(cleanDial, cleanPhone, otp);
@@ -344,6 +374,115 @@ async function completeOnboarding(req, res, next) {
 }
 
 /**
+ * PUT /api/auth/categories (Protected)
+ * Body (Farmer): { farmerScale?, landOwnership?, farmingTypes?, farmingTypeOther? }
+ * Body (Merchant): { merchantTypes?, businessName?, businessAddress? }
+ * Optional during onboarding and editable anytime later from Profile.
+ */
+async function updateCategories(req, res, next) {
+  try {
+    const {
+      farmerScale,
+      landOwnership,
+      farmingTypes,
+      farmingTypeOther,
+      merchantTypes,
+      businessName,
+      businessAddress,
+    } = req.body || {};
+
+    const user = req.user;
+    let touched = false;
+
+    if (farmerScale !== undefined) {
+      if (farmerScale === null || farmerScale === '') {
+        user.farmerScale = null;
+      } else {
+        const cleanScale = String(farmerScale).trim().toLowerCase();
+        if (!ALLOWED_FARMER_SCALES.has(cleanScale)) {
+          return res.status(400).json({
+            success: false,
+            message: 'farmerScale must be "small" or "big".',
+          });
+        }
+        user.farmerScale = cleanScale;
+        touched = true;
+      }
+    }
+
+    if (landOwnership !== undefined) {
+      if (landOwnership === null || landOwnership === '') {
+        user.landOwnership = null;
+      } else {
+        const cleanOwnership = String(landOwnership).trim().toLowerCase();
+        if (!ALLOWED_LAND_OWNERSHIP.has(cleanOwnership)) {
+          return res.status(400).json({
+            success: false,
+            message: 'landOwnership must be "own" or "leased".',
+          });
+        }
+        user.landOwnership = cleanOwnership;
+        touched = true;
+      }
+    }
+
+    if (farmingTypes !== undefined) {
+      if (!Array.isArray(farmingTypes)) {
+        return res.status(400).json({
+          success: false,
+          message: 'farmingTypes must be an array.',
+        });
+      }
+      const cleaned = normalizeStringArray(farmingTypes, ALLOWED_FARMING_TYPES);
+      user.farmingTypes = cleaned;
+      if (cleaned.length > 0) touched = true;
+      if (!cleaned.includes('other')) {
+        user.farmingTypeOther = '';
+      }
+    }
+
+    if (farmingTypeOther !== undefined) {
+      user.farmingTypeOther = String(farmingTypeOther || '').trim().slice(0, 160);
+      if (user.farmingTypeOther.length > 0) touched = true;
+    }
+
+    if (merchantTypes !== undefined) {
+      if (!Array.isArray(merchantTypes)) {
+        return res.status(400).json({
+          success: false,
+          message: 'merchantTypes must be an array.',
+        });
+      }
+      const cleaned = normalizeStringArray(merchantTypes, ALLOWED_MERCHANT_TYPES);
+      user.merchantTypes = cleaned;
+      if (cleaned.length > 0) touched = true;
+    }
+
+    if (businessName !== undefined) {
+      user.businessName = String(businessName || '').trim().slice(0, 160);
+    }
+
+    if (businessAddress !== undefined) {
+      user.businessAddress = String(businessAddress || '').trim().slice(0, 255);
+    }
+
+    if (touched) {
+      user.categoriesCompleted = true;
+    }
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Category preferences saved.',
+      user: user.toSafeJSON(),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
  * GET /api/auth/me (Protected)
  */
 async function getMe(req, res) {
@@ -358,5 +497,6 @@ module.exports = {
   sendOtp,
   verifyOtp,
   completeOnboarding,
+  updateCategories,
   getMe,
 };

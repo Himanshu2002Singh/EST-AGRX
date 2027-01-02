@@ -6,6 +6,7 @@ const authRoutes = require('./routes/auth.routes');
 const translationRoutes = require('./routes/translation.routes');
 const fieldRoutes = require('./routes/field.routes');
 const inputRoutes = require('./routes/input.routes');
+const irrigationRoutes = require('./routes/irrigation.routes');
 const { uploadsDir } = require('./middlewares/upload.middleware');
 const {
   notFoundHandler,
@@ -38,6 +39,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/translations', translationRoutes);
 app.use('/api/fields', fieldRoutes);
 app.use('/api/inputs', inputRoutes);
+app.use('/api/irrigation', irrigationRoutes);
 
 // Error handling
 app.use(notFoundHandler);

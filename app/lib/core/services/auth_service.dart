@@ -20,6 +20,14 @@ class AuthUser {
     required this.isOnboarded,
     this.email,
     this.avatarUrl,
+    this.farmerScale,
+    this.landOwnership,
+    this.farmingTypes = const [],
+    this.farmingTypeOther = '',
+    this.merchantTypes = const [],
+    this.businessName = '',
+    this.businessAddress = '',
+    this.categoriesCompleted = false,
   });
 
   final int id;
@@ -35,8 +43,23 @@ class AuthUser {
   final String languageCode;
   final String languageName;
   final bool isOnboarded;
+  final String? farmerScale; // 'small' | 'big'
+  final String? landOwnership; // 'own' | 'leased'
+  final List<String> farmingTypes;
+  final String farmingTypeOther;
+  final List<String> merchantTypes;
+  final String businessName;
+  final String businessAddress;
+  final bool categoriesCompleted;
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
+    List<String> parseList(dynamic raw) {
+      if (raw is List) {
+        return raw.map((e) => e.toString()).toList();
+      }
+      return const [];
+    }
+
     return AuthUser(
       id: (json['id'] as num?)?.toInt() ?? 0,
       role: (json['role'] as String?) ?? 'farmer',
@@ -51,6 +74,14 @@ class AuthUser {
       languageCode: (json['languageCode'] as String?) ?? 'en',
       languageName: (json['languageName'] as String?) ?? 'English',
       isOnboarded: json['isOnboarded'] == true,
+      farmerScale: json['farmerScale'] as String?,
+      landOwnership: json['landOwnership'] as String?,
+      farmingTypes: parseList(json['farmingTypes']),
+      farmingTypeOther: (json['farmingTypeOther'] as String?) ?? '',
+      merchantTypes: parseList(json['merchantTypes']),
+      businessName: (json['businessName'] as String?) ?? '',
+      businessAddress: (json['businessAddress'] as String?) ?? '',
+      categoriesCompleted: json['categoriesCompleted'] == true,
     );
   }
 }
@@ -385,6 +416,80 @@ class AuthService {
               'languageName': languageName,
               if (password != null && password.isNotEmpty) 'password': password,
             }),
+          )
+          .timeout(const Duration(seconds: 10));
+
+      final data = _decodeResponse(response);
+      _currentUser = AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+      return _currentUser!;
+    } on AuthException {
+      rethrow;
+    } catch (_) {
+      throw AuthException(
+        'Cannot reach backend at ${ApiConfig.baseUrl}. Make sure Node server is running.',
+      );
+    }
+  }
+
+  /// PUT /api/auth/categories (Protected by Bearer JWT)
+  /// Saves Farmer sub-categories (scale, ownership, farming types) or
+  /// Merchant sub-categories (4 types + optional business details).
+  Future<AuthUser> updateCategories({
+    String? farmerScale,
+    String? landOwnership,
+    List<String>? farmingTypes,
+    String? farmingTypeOther,
+    List<String>? merchantTypes,
+    String? businessName,
+    String? businessAddress,
+  }) async {
+    if (demoMode) {
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      final cur = _currentUser;
+      _currentUser = AuthUser(
+        id: cur?.id ?? 1,
+        role: cur?.role ?? 'farmer',
+        authProvider: cur?.authProvider ?? 'phone_otp',
+        fullName: cur?.fullName ?? '',
+        email: cur?.email,
+        avatarUrl: cur?.avatarUrl,
+        countryName: cur?.countryName ?? '',
+        countryIsoCode: cur?.countryIsoCode ?? '',
+        dialCode: cur?.dialCode ?? '',
+        phoneNumber: cur?.phoneNumber ?? '',
+        languageCode: cur?.languageCode ?? 'en',
+        languageName: cur?.languageName ?? 'English',
+        isOnboarded: cur?.isOnboarded ?? true,
+        farmerScale: farmerScale ?? cur?.farmerScale,
+        landOwnership: landOwnership ?? cur?.landOwnership,
+        farmingTypes: farmingTypes ?? cur?.farmingTypes ?? const [],
+        farmingTypeOther: farmingTypeOther ?? cur?.farmingTypeOther ?? '',
+        merchantTypes: merchantTypes ?? cur?.merchantTypes ?? const [],
+        businessName: businessName ?? cur?.businessName ?? '',
+        businessAddress: businessAddress ?? cur?.businessAddress ?? '',
+        categoriesCompleted: true,
+      );
+      return _currentUser!;
+    }
+
+    await _loadToken();
+    final payload = <String, dynamic>{};
+    if (farmerScale != null) payload['farmerScale'] = farmerScale;
+    if (landOwnership != null) payload['landOwnership'] = landOwnership;
+    if (farmingTypes != null) payload['farmingTypes'] = farmingTypes;
+    if (farmingTypeOther != null) {
+      payload['farmingTypeOther'] = farmingTypeOther;
+    }
+    if (merchantTypes != null) payload['merchantTypes'] = merchantTypes;
+    if (businessName != null) payload['businessName'] = businessName;
+    if (businessAddress != null) payload['businessAddress'] = businessAddress;
+
+    try {
+      final response = await http
+          .put(
+            Uri.parse('${ApiConfig.baseUrl}/auth/categories'),
+            headers: _headers(withAuth: true),
+            body: jsonEncode(payload),
           )
           .timeout(const Duration(seconds: 10));
 

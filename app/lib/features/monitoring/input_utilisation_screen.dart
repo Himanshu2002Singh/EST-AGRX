@@ -1083,7 +1083,6 @@ class _SeedPassportScreenState extends State<_SeedPassportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sym = InputService.currencySymbol(widget.currencyCode);
     final allOrganic = _records.isNotEmpty && _records.every((r) => r.isOrganic);
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
@@ -1164,7 +1163,7 @@ class _SeedPassportScreenState extends State<_SeedPassportScreen> {
                                           ),
                                           if (r.cropType.isNotEmpty)
                                             _InfoRow(icon: Icons.eco_outlined, text: 'Crop: ${r.cropType}'),
-                                          _InfoRow(icon: Icons.scale_outlined, text: 'Qty: ${r.quantity} ${r.unit}  •  $sym${r.cost.toStringAsFixed(2)}'),
+                                          _InfoRow(icon: Icons.scale_outlined, text: 'Qty: ${r.quantity} ${r.unit}  •  ${InputService.currencySymbol(r.currency)}${r.cost.toStringAsFixed(2)}'),
                                           _InfoRow(icon: Icons.calendar_today_outlined, text: 'Sown: ${r.applicationDate}'),
                                           if (r.brandOrSupplier.isNotEmpty)
                                             _InfoRow(icon: Icons.storefront_outlined, text: 'Source: ${r.brandOrSupplier}'),
@@ -1407,7 +1406,6 @@ class _FertiliserLogScreenState extends State<_FertiliserLogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sym = InputService.currencySymbol(widget.currencyCode);
     final list = _filtered;
     final totalQty = list.fold<double>(0, (sum, e) => sum + e.quantity);
     return Scaffold(
@@ -1488,7 +1486,7 @@ class _FertiliserLogScreenState extends State<_FertiliserLogScreen> {
                                             ],
                                           ),
                                           _InfoRow(icon: Icons.calendar_today_outlined, text: 'Date: ${r.applicationDate}'),
-                                          _InfoRow(icon: Icons.scale_outlined, text: 'Qty: ${r.quantity} ${r.unit}  •  $sym${r.cost.toStringAsFixed(2)}'),
+                                          _InfoRow(icon: Icons.scale_outlined, text: 'Qty: ${r.quantity} ${r.unit}  •  ${InputService.currencySymbol(r.currency)}${r.cost.toStringAsFixed(2)}'),
                                           if (r.applicationMethod.isNotEmpty)
                                             _InfoRow(icon: Icons.water_drop_outlined, text: 'Method: ${r.applicationMethod}'),
                                         ],
@@ -1722,7 +1720,6 @@ class _PesticideTrackerScreenState extends State<_PesticideTrackerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sym = InputService.currencySymbol(widget.currencyCode);
     final hasChemical = _records.any((r) => r.subType == 'Chemical' || !r.isOrganic);
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
@@ -1799,7 +1796,7 @@ class _PesticideTrackerScreenState extends State<_PesticideTrackerScreen> {
                                             ],
                                           ),
                                           _InfoRow(icon: Icons.calendar_today_outlined, text: 'Spray Date: ${r.applicationDate}'),
-                                          _InfoRow(icon: Icons.science_outlined, text: 'Dosage: ${r.quantity} ${r.unit}  •  $sym${r.cost.toStringAsFixed(2)}'),
+                                          _InfoRow(icon: Icons.science_outlined, text: 'Dosage: ${r.quantity} ${r.unit}  •  ${InputService.currencySymbol(r.currency)}${r.cost.toStringAsFixed(2)}'),
                                           if (r.targetPest.isNotEmpty)
                                             _InfoRow(icon: Icons.bug_report_outlined, text: 'Target Pest: ${r.targetPest}'),
                                           if (r.safeHarvestDays != null)
@@ -2024,7 +2021,6 @@ class _BioInputRegisterScreenState extends State<_BioInputRegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sym = InputService.currencySymbol(widget.currencyCode);
     final chips = ['All', 'Liquid Bio', 'Solid Compost', 'Self-Made', 'Purchased'];
     final list = _filtered;
     return Scaffold(
@@ -2094,7 +2090,7 @@ class _BioInputRegisterScreenState extends State<_BioInputRegisterScreen> {
                                           if (r.formType.isNotEmpty)
                                             _InfoRow(icon: Icons.category_outlined, text: 'Type: ${r.formType}'),
                                           _InfoRow(icon: Icons.calendar_today_outlined, text: 'Date: ${r.applicationDate}'),
-                                          _InfoRow(icon: Icons.scale_outlined, text: 'Qty: ${r.quantity} ${r.unit}  •  $sym${r.cost.toStringAsFixed(2)}'),
+                                          _InfoRow(icon: Icons.scale_outlined, text: 'Qty: ${r.quantity} ${r.unit}  •  ${InputService.currencySymbol(r.currency)}${r.cost.toStringAsFixed(2)}'),
                                         ],
                                       ),
                                     ),
@@ -2385,7 +2381,7 @@ class _InputCostLedgerScreenState extends State<_InputCostLedgerScreen> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  '$_sym${r.cost.toStringAsFixed(2)}',
+                                  '${InputService.currencySymbol(r.currency)}${r.cost.toStringAsFixed(2)}',
                                   style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primaryDarkGreen),
                                 ),
                                 _BadgePill(text: r.paymentMode),
@@ -2610,7 +2606,6 @@ class _ProcurementLinkScreenState extends State<_ProcurementLinkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sym = InputService.currencySymbol(widget.currencyCode);
     return Scaffold(
       backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(title: const Text('Procurement Link')),
@@ -2686,7 +2681,7 @@ class _ProcurementLinkScreenState extends State<_ProcurementLinkScreen> {
                                           ),
                                           _InfoRow(icon: Icons.inventory_2_outlined, text: '${r.subType} • ${r.title}'),
                                           _InfoRow(icon: Icons.calendar_today_outlined, text: 'Date: ${r.applicationDate}'),
-                                          _InfoRow(icon: Icons.scale_outlined, text: 'Qty: ${r.quantity} ${r.unit}  •  $sym${r.cost.toStringAsFixed(2)}'),
+                                          _InfoRow(icon: Icons.scale_outlined, text: 'Qty: ${r.quantity} ${r.unit}  •  ${InputService.currencySymbol(r.currency)}${r.cost.toStringAsFixed(2)}'),
                                           if (r.invoiceNumber.isNotEmpty)
                                             _InfoRow(icon: Icons.receipt_outlined, text: 'Invoice: ${r.invoiceNumber}'),
                                         ],

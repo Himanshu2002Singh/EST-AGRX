@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'core/config/api_config.dart';
 import 'core/services/auth_service.dart';
 import 'core/services/language_service.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/category_onboarding_screens.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/onboarding_screen.dart';
 import 'features/field_mapping/field_mapping_screen.dart';
 import 'features/shell/main_shell_screen.dart';
 import 'features/splash/splash_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ApiConfig.load();
   runApp(const FarmerApp());
 }
 
@@ -78,8 +81,37 @@ class _FarmerAppState extends State<FarmerApp> {
                 ),
             AppRoutes.onboarding: (context) => OnboardingScreen(
                   onRegistrationComplete: () {
+                    final role =
+                        AuthService.instance.currentUser?.role ?? 'farmer';
+                    final navigator = Navigator.of(context);
+                    if (role == 'merchant') {
+                      navigator.pushNamed(AppRoutes.onboardingMerchantCategory);
+                    } else if (role == 'other') {
+                      navigator.pushNamedAndRemoveUntil(
+                        AppRoutes.home,
+                        (route) => false,
+                      );
+                    } else {
+                      navigator.pushNamed(AppRoutes.onboardingFarmerCategories);
+                    }
+                  },
+                ),
+            AppRoutes.onboardingFarmerCategories: (context) =>
+                FarmerCategoryFlowScreen(
+                  isOnboarding: true,
+                  onDone: () {
                     Navigator.of(context).pushNamed(
                       AppRoutes.onboardingFieldMapping,
+                    );
+                  },
+                ),
+            AppRoutes.onboardingMerchantCategory: (context) =>
+                MerchantCategoryScreen(
+                  isOnboarding: true,
+                  onDone: () {
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      AppRoutes.home,
+                      (route) => false,
                     );
                   },
                 ),
@@ -115,6 +147,10 @@ class AppRoutes {
   static const String splash = '/';
   static const String login = '/login';
   static const String onboarding = '/onboarding';
+  static const String onboardingFarmerCategories =
+      '/onboarding/farmer-categories';
+  static const String onboardingMerchantCategory =
+      '/onboarding/merchant-category';
   static const String onboardingFieldMapping = '/onboarding/field-mapping';
   static const String home = '/home';
 }

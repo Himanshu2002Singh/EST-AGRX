@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import '../../core/services/auth_service.dart';
+import '../../core/services/input_service.dart';
 import '../../core/theme/app_colors.dart';
 
+String _userCurrencySymbol() {
+  final iso = AuthService.instance.currentUser?.countryIsoCode ?? '';
+  return InputService.currencySymbol(InputService.currencyForCountry(iso));
+}
+
 /// Agri-Finance & Micro-Lending Hub (Pages 20–23), adapted for multi-country
-/// global usage (USD/neutral currency & global verification steps).
+/// global usage using the signed-in user's selected country currency.
 class LendingHubScreen extends StatelessWidget {
   const LendingHubScreen({super.key});
 
@@ -42,6 +49,7 @@ class _LendingOverviewTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sym = _userCurrencySymbol();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -88,8 +96,8 @@ class _LendingOverviewTab extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Loan Tracking (Page 20 - global currency)
-        const _FinanceCard(
+        // Loan Tracking (Page 20 - user country currency)
+        _FinanceCard(
           icon: Icons.account_balance_wallet_rounded,
           title: 'Loan Tracking',
           child: Column(
@@ -97,19 +105,19 @@ class _LendingOverviewTab extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _AmountColumn(label: 'Disbursed', value: '\$1,200', color: AppColors.textPrimary),
-                  _AmountColumn(label: 'Repaid', value: '\$480', color: AppColors.success),
-                  _AmountColumn(label: 'Due', value: '\$720', color: AppColors.error),
+                  _AmountColumn(label: 'Disbursed', value: '${sym}1,200', color: AppColors.textPrimary),
+                  _AmountColumn(label: 'Repaid', value: '${sym}480', color: AppColors.success),
+                  _AmountColumn(label: 'Due', value: '${sym}720', color: AppColors.error),
                 ],
               ),
-              SizedBox(height: 12),
-              LinearProgressIndicator(
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(
                 value: 0.40,
                 color: AppColors.primaryGreen,
                 backgroundColor: AppColors.accentMint,
               ),
-              SizedBox(height: 8),
-              Row(
+              const SizedBox(height: 8),
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Loan Disbursed', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
@@ -207,6 +215,7 @@ class _MemberLoanDashboardTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sym = _userCurrencySymbol();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -240,28 +249,28 @@ class _MemberLoanDashboardTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const _GradientSummaryCard(
+        _GradientSummaryCard(
           title: 'Loan Details',
-          lines: ['Loan Amount: \$1,200', 'Start Date: 10/02/2026', 'Status: Active'],
-          colors: [Color(0xFF0B3C78), Color(0xFF1565C0)],
+          lines: ['Loan Amount: ${sym}1,200', 'Start Date: 10/02/2026', 'Status: Active'],
+          colors: const [Color(0xFF0B3C78), Color(0xFF1565C0)],
         ),
         const SizedBox(height: 10),
-        const _GradientSummaryCard(
+        _GradientSummaryCard(
           title: 'Repayment Summary',
-          lines: ['Installment: \$60', 'Installments Paid: 12', 'Remaining: 8'],
-          colors: [Color(0xFF00695C), Color(0xFF00897B)],
+          lines: ['Installment: ${sym}60', 'Installments Paid: 12', 'Remaining: 8'],
+          colors: const [Color(0xFF00695C), Color(0xFF00897B)],
         ),
         const SizedBox(height: 10),
-        const _GradientSummaryCard(
+        _GradientSummaryCard(
           title: "Today's Collection",
-          lines: ['Due Today: \$60', 'Amount Collected: \$48'],
-          colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
+          lines: ['Due Today: ${sym}60', 'Amount Collected: ${sym}48'],
+          colors: const [Color(0xFF1B5E20), Color(0xFF2E7D32)],
         ),
         const SizedBox(height: 10),
-        const _GradientSummaryCard(
+        _GradientSummaryCard(
           title: 'Balance Status',
-          lines: ['Remaining Installments: 8', 'Balance Amount: \$480'],
-          colors: [Color(0xFFE65100), Color(0xFFF57C00)],
+          lines: ['Remaining Installments: 8', 'Balance Amount: ${sym}480'],
+          colors: const [Color(0xFFE65100), Color(0xFFF57C00)],
         ),
       ],
     );

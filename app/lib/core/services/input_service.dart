@@ -148,48 +148,114 @@ class InputService {
 
   static String currencyForCountry(String isoCode) {
     switch (isoCode.trim().toUpperCase()) {
-      case 'IN':
-        return 'INR';
-      case 'GB':
-        return 'GBP';
+      case 'AU':
+        return 'AUD';
+      case 'BD':
+        return 'BDT';
+      case 'BR':
+        return 'BRL';
+      case 'CA':
+        return 'CAD';
+      case 'EG':
+        return 'EGP';
+      case 'ET':
+        return 'ETB';
       case 'DE':
       case 'FR':
       case 'ES':
       case 'NL':
         return 'EUR';
+      case 'GH':
+        return 'GHS';
+      case 'IN':
+        return 'INR';
+      case 'ID':
+        return 'IDR';
       case 'KE':
         return 'KES';
+      case 'MY':
+        return 'MYR';
+      case 'MX':
+        return 'MXN';
       case 'NG':
         return 'NGN';
-      case 'BR':
-        return 'BRL';
-      case 'AU':
-        return 'AUD';
-      case 'CA':
-        return 'CAD';
+      case 'PK':
+        return 'PKR';
+      case 'PH':
+        return 'PHP';
+      case 'ZA':
+        return 'ZAR';
+      case 'TZ':
+        return 'TZS';
+      case 'TH':
+        return 'THB';
+      case 'UG':
+        return 'UGX';
       case 'AE':
         return 'AED';
+      case 'GB':
+        return 'GBP';
+      case 'US':
+        return 'USD';
+      case 'VN':
+        return 'VND';
       default:
         return 'USD';
     }
   }
 
   static String currencySymbol(String code) {
-    switch (code.toUpperCase()) {
-      case 'INR':
-        return '₹';
-      case 'GBP':
-        return '£';
-      case 'EUR':
-        return '€';
+    switch (code.trim().toUpperCase()) {
+      case 'AUD':
+        return 'A\$';
+      case 'BDT':
+        return '৳';
       case 'BRL':
         return 'R\$';
-      case 'NGN':
-        return '₦';
+      case 'CAD':
+        return 'C\$';
+      case 'EGP':
+        return 'E£';
+      case 'ETB':
+        return 'Br ';
+      case 'EUR':
+        return '€';
+      case 'GHS':
+        return '₵';
+      case 'INR':
+        return '₹';
+      case 'IDR':
+        return 'Rp ';
       case 'KES':
         return 'KSh ';
-      default:
+      case 'MYR':
+        return 'RM ';
+      case 'MXN':
+        return 'MX\$';
+      case 'NGN':
+        return '₦';
+      case 'PKR':
+        return 'Rs ';
+      case 'PHP':
+        return '₱';
+      case 'ZAR':
+        return 'R';
+      case 'TZS':
+        return 'TSh ';
+      case 'THB':
+        return '฿';
+      case 'UGX':
+        return 'USh ';
+      case 'AED':
+        return 'AED ';
+      case 'GBP':
+        return '£';
+      case 'VND':
+        return '₫';
+      case 'USD':
         return '\$';
+      default:
+        return '$code ';
     }
   }
 
